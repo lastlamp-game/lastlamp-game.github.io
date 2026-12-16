@@ -35,7 +35,7 @@ html[data-lang="zh"] .l-en, html[data-lang="en"] .l-zh { display: none !importan
 .nav .brand { margin-right: auto; font-family: var(--serif); font-weight: 700; letter-spacing: .12em; color: var(--lamp); text-decoration: none; white-space: nowrap; }
 .nav a.link { font-size: .92rem; letter-spacing: .08em; text-decoration: none; color: var(--text); opacity: .86; white-space: nowrap; }
 .nav a.link:hover { opacity: 1; color: var(--lamp); }
-.lang { font: inherit; font-size: .82rem; letter-spacing: .1em; color: var(--lamp); background: none; border: 1px solid var(--line); padding: .3rem .7rem; cursor: pointer; white-space: nowrap; }
+.lang { font: inherit; font-size: .82rem; letter-spacing: .1em; color: var(--lamp); background: none; border: 0; border-bottom: 1px solid var(--line); padding: .2rem .1rem; cursor: pointer; white-space: nowrap; }
 .lang:hover { border-color: var(--lamp); }
 
 /* 第一屏 */
@@ -64,8 +64,10 @@ html[data-lang="zh"] .l-en, html[data-lang="en"] .l-zh { display: none !importan
 .title { position: absolute; z-index: 5; left: 50%; bottom: clamp(3.6rem, 9vh, 5.5rem); width: min(34rem, 92vw); transform: translateX(-50%); text-align: center; }
 .title img { width: min(24rem, 70vw); height: auto; margin: 0 auto; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .6)); }
 .title p { margin: .5rem auto 1rem; font-size: clamp(.95rem, 1.5vw, 1.1rem); color: #f3efe2; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); max-width: 30rem; }
-.btn { display: inline-block; padding: .7rem 1.7rem; font-family: var(--serif); font-weight: 700; letter-spacing: .14em; text-decoration: none; color: #2a1a05; background: linear-gradient(#ffe2a0, #f2b24a); border: 1px solid #fff0c8; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); transition: filter .15s ease; }
-.btn:hover { filter: brightness(1.08); }
+/* 按钮和框都用游戏里自己的图（金按钮、带小灯的银蓝框），不用代码画 */
+.btn { display: inline-block; box-sizing: border-box; height: 3.5rem; line-height: 3.3rem; padding: 0 .9rem; font-family: var(--serif); font-weight: 700; font-size: 1.05rem; letter-spacing: .12em; text-decoration: none; white-space: nowrap; color: #3a2204; text-shadow: 0 1px 0 rgba(255, 240, 190, .7); border-style: solid; border-color: transparent; border-width: 0 1.75rem; border-image: url(img/btn_gold.png) 0 40 fill / 0 1.75rem stretch; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); transition: filter .15s ease, transform .1s ease; }
+.btn:active { transform: translateY(2px); }
+.btn:hover { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)) brightness(1.08); }
 .btn.ghost { color: var(--lamp); background: rgba(7, 12, 27, .45); border-color: var(--line); box-shadow: none; }
 .facts { margin: .9rem 0 0; font-size: .8rem; color: var(--dim); letter-spacing: .04em; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
 .down { position: absolute; z-index: 5; left: 50%; bottom: 1rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: .25rem; font-size: .78rem; letter-spacing: .2em; color: var(--lamp); text-decoration: none; opacity: .85; white-space: nowrap; }
@@ -79,14 +81,16 @@ h2 { margin: 0 0 .5rem; font-family: var(--serif); font-size: clamp(1.5rem, 3vw,
 .lead { margin: 0 0 2.2rem; max-width: 42rem; color: var(--dim); }
 .about { background: linear-gradient(var(--deep), var(--night)); }
 .feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
-.feats li { padding: 1.3rem 1.3rem 1.4rem; background: rgba(18, 26, 51, .7); border: 1px solid var(--line); }
-.feats h3 { margin: 0 0 .45rem; font-family: var(--serif); font-size: 1.12rem; letter-spacing: .06em; color: #fff3d6; }
+.feats li { padding: .2rem .5rem .5rem; text-align: center; border: 2.1rem solid transparent; border-image: url(img/frame_panel.png) 58 fill / 2.1rem stretch; }
+.feats .ic { display: block; width: 4.2rem; height: 4.2rem; margin: 0 auto .5rem; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
+.feats h3 { text-wrap: balance; margin: 0 0 .45rem; font-family: var(--serif); font-size: 1.12rem; letter-spacing: .06em; color: #fff3d6; }
 .feats p { margin: 0; font-size: .93rem; color: var(--dim); }
 .shots { background: var(--night); }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-.grid figure { margin: 0; border: 1px solid var(--line); background: #060a16; }
+.grid figure { margin: 0; border: 1.5rem solid transparent; border-image: url(img/frame_panel.png) 58 fill / 1.5rem stretch; }
+.grid figure img { margin: -.55rem -.55rem 0; width: calc(100% + 1.1rem); max-width: none; }
 .grid img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.grid figcaption { padding: .55rem .8rem; font-size: .85rem; color: var(--dim); }
+.grid figcaption { padding: .55rem .2rem 0; text-align: center; font-size: .85rem; color: var(--dim); }
 .get { background: linear-gradient(var(--night), var(--deep)); text-align: center; }
 .get .lead { margin-left: auto; margin-right: auto; }
 .get .small { margin: 1.1rem auto 0; max-width: 36rem; font-size: .84rem; color: var(--dim); }
@@ -142,10 +146,10 @@ footer .copy { margin-left: auto; }
     <h2><span class="l-zh">黑暗很大，灯只要一盏</span><span class="l-en">The dark is vast. One lamp is enough.</span></h2>
     <p class="lead"><span class="l-zh">影怪每晚都从海上来。海边小镇只剩灯塔还亮着——开上你的小双翼机守住它，把被拆坏的家一栋栋修好，把居民一个个救回来。</span><span class="l-en">Every night the shadows come from the sea. Only the lighthouse still shines. Take your little biplane up, hold the light, rebuild the homes they tore down, and bring the townsfolk back one by one.</span></p>
     <ul class="feats">
-      <li><h3><span class="l-zh">开飞机，守灯塔</span><span class="l-en">Fly and defend</span></h3><p><span class="l-zh">左手摇杆、右手开火，也能开自动射击只管移动。三波影怪一局，大约一分半钟。</span><span class="l-en">Stick on the left, fire on the right, or switch on auto-fire and just steer. Three waves a round, about ninety seconds.</span></p></li>
-      <li><h3><span class="l-zh">救回居民，重建小镇</span><span class="l-en">Rescue and rebuild</span></h3><p><span class="l-zh">居民被困在废墟里，飞过去把他们救出来；帮他们修好家，看着热汤铺开张、集市挂满灯笼、风车重新转起来。</span><span class="l-en">Neighbours are trapped in the ruins. Fly in, pull them out, mend their homes, and watch the soup shop open, the market fill with lanterns and the windmill turn again.</span></p></li>
-      <li><h3><span class="l-zh">两座小镇，九个街区</span><span class="l-en">Two towns, nine districts</span></h3><p><span class="l-zh">灯塔湾、雾桥街、集市街、坡上人家、风车田，还有对岸潮汐港的码头、盐田、船坞和海蚀洞。全是手绘的夜色。</span><span class="l-en">Lighthouse Bay, Fogbridge, the market, the hillside and the mill fields, then across the water to Tide Harbor's docks, salt pans, shipyard and sea cave. All hand-painted night.</span></p></li>
-      <li><h3><span class="l-zh">会变的天，难缠的首领</span><span class="l-en">Wild weather, stubborn bosses</span></h3><p><span class="l-zh">暴雨、雷暴、冰雹、寒潮说来就来；首领会召唤、会砸一大片，看到预警就躲。每种影怪都有破法。</span><span class="l-en">Rain, thunder, hail and cold snaps roll in without warning. Bosses summon and slam wide areas, so watch the warnings. Every shadow has a way to beat it.</span></p></li>
+      <li><img class="ic" src="img/ic_plane.png" alt="" loading="lazy"><h3><span class="l-zh">开飞机，守灯塔</span><span class="l-en">Fly and defend</span></h3><p><span class="l-zh">左手摇杆、右手开火，也能开自动射击只管移动。三波影怪一局，大约一分半钟。</span><span class="l-en">Stick on the left, fire on the right, or switch on auto-fire and just steer. Three waves a round, about ninety seconds.</span></p></li>
+      <li><img class="ic" src="img/ic_rescue.png" alt="" loading="lazy"><h3><span class="l-zh">救回居民，重建小镇</span><span class="l-en">Rescue and rebuild</span></h3><p><span class="l-zh">居民被困在废墟里，飞过去把他们救出来；帮他们修好家，看着热汤铺开张、集市挂满灯笼、风车重新转起来。</span><span class="l-en">Neighbours are trapped in the ruins. Fly in, pull them out, mend their homes, and watch the soup shop open, the market fill with lanterns and the windmill turn again.</span></p></li>
+      <li><img class="ic" src="img/ic_lamp.png" alt="" loading="lazy"><h3><span class="l-zh">两座小镇，九个街区</span><span class="l-en">Two towns, nine districts</span></h3><p><span class="l-zh">灯塔湾、雾桥街、集市街、坡上人家、风车田，还有对岸潮汐港的码头、盐田、船坞和海蚀洞。全是手绘的夜色。</span><span class="l-en">Lighthouse Bay, Fogbridge, the market, the hillside and the mill fields, then across the water to Tide Harbor's docks, salt pans, shipyard and sea cave. All hand-painted night.</span></p></li>
+      <li><img class="ic" src="img/ic_boss.png" alt="" loading="lazy"><h3><span class="l-zh">会变的天，难缠的首领</span><span class="l-en">Wild weather, stubborn bosses</span></h3><p><span class="l-zh">暴雨、雷暴、冰雹、寒潮说来就来；首领会召唤、会砸一大片，看到预警就躲。每种影怪都有破法。</span><span class="l-en">Rain, thunder, hail and cold snaps roll in without warning. Bosses summon and slam wide areas, so watch the warnings. Every shadow has a way to beat it.</span></p></li>
     </ul>
   </div>
 </section>
