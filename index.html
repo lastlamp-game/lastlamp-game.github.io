@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1226">
+<title>最后一盏灯 · The Last Lamp</title>
+<meta name="description" content="开着小飞机守住海边灯塔，打退每晚从海上来的影怪，把镇上的灯一盏盏点回来。 Fly a little biplane, hold the lighthouse, and bring the town's lamps back one by one.">
+<link rel="icon" href="img/favicon-64.png">
+<script>
+(function () {
+  var q = /[?&]lang=(zh|en)/.exec(location.search), s = null;
+  try { s = localStorage.getItem('lamp_lang'); } catch (e) {}
+  var l = q ? q[1] : (s === 'zh' || s === 'en') ? s : (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+  document.documentElement.setAttribute('data-lang', l);
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+})();
+</script>
+<style>
+:root {
+  --night: #0b1226; --deep: #070c1b; --ink: #121a33; --line: rgba(255, 214, 140, .22);
+  --lamp: #ffd98a; --lamp-strong: #ffc45a; --text: #e9e6dc; --dim: #a9b0c4;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--deep); color: var(--text); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+html[data-lang="zh"] .l-en, html[data-lang="en"] .l-zh { display: none !important; }
+
+/* 顶栏 */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; gap: 1.4rem; padding: .85rem clamp(1rem, 4vw, 2.6rem); background: linear-gradient(rgba(7, 12, 27, .78), rgba(7, 12, 27, 0)); }
+.nav .brand { margin-right: auto; font-family: var(--serif); font-weight: 700; letter-spacing: .12em; color: var(--lamp); text-decoration: none; white-space: nowrap; }
+.nav a.link { font-size: .92rem; letter-spacing: .08em; text-decoration: none; color: var(--text); opacity: .86; white-space: nowrap; }
+.nav a.link:hover { opacity: 1; color: var(--lamp); }
+.lang { font: inherit; font-size: .82rem; letter-spacing: .1em; color: var(--lamp); background: none; border: 1px solid var(--line); padding: .3rem .7rem; cursor: pointer; white-space: nowrap; }
+.lang:hover { border-color: var(--lamp); }
+
+/* 第一屏 */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 30rem; overflow: hidden; background: #0a1024 url(img/bg.jpg) center / cover no-repeat; }
+.stage { position: absolute; left: 0; top: 0; background: url(img/bg.jpg) center / 100% 100% no-repeat; opacity: 0; transition: opacity .6s ease; will-change: transform; }
+.hero.ready .stage { opacity: 1; }
+.lay { position: absolute; inset: 0; background-size: 100% 100%; pointer-events: none; }
+.act { position: absolute; left: 0; top: 0; opacity: 0; background-repeat: no-repeat; background-size: 100% 100%; image-rendering: auto; pointer-events: none; will-change: transform, opacity; }
+.tracer { height: 3px; border-radius: 2px; transform-origin: 100% 50%; background: linear-gradient(90deg, rgba(255, 200, 90, 0), #ffd98a 70%, #fff6dc); }
+.lampglow { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 130, .9), rgba(255, 190, 90, .34) 42%, rgba(255, 190, 90, 0) 72%); mix-blend-mode: screen; }
+.hero.tall { background: linear-gradient(#070c1b, #0d1530 45%, #070c1b); }
+.hero.tall .stage { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.hero.tall .shade { background: linear-gradient(rgba(7, 12, 27, .55), rgba(7, 12, 27, 0) 16%); }
+.hero.tall .cutin { top: 17%; height: 19%; }
+.hero.tall .cutin .line { top: 76%; right: 7%; font-size: 1.05rem; }
+.hero.tall .cutin .eyes { inset: -10% -4% -10% -4%; background-position: 14% 50%; }
+.shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(7, 12, 27, .5), rgba(7, 12, 27, 0) 24%, rgba(7, 12, 27, 0) 70%, rgba(7, 12, 27, .85)); }
+
+/* 横切特写：斜带子 */
+.cutin { position: absolute; left: -4%; right: -4%; top: 22%; height: 29%; visibility: hidden; opacity: 0; transform: rotate(-5deg); overflow: hidden; pointer-events: none;
+  background: linear-gradient(#0a0920, #17123a 50%, #0a0920); border-top: 2px solid var(--lamp); border-bottom: 2px solid var(--lamp); box-shadow: 0 0 0 5px rgba(7, 12, 27, .55); }
+.cutin .eyes { position: absolute; inset: -14% -4% -14% -4%; background: url(img/cutin_eyes.webp) 20% 44% / cover no-repeat; transform-origin: 24% 48%; }
+.cutin::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 9, 32, .1), rgba(10, 9, 32, 0) 36%, rgba(10, 9, 32, .82) 74%); }
+.cutin .line { position: absolute; z-index: 1; right: 9%; top: 50%; transform: translateY(-50%) rotate(0deg); font-family: var(--serif); font-weight: 700; font-size: clamp(1.15rem, 3.4vw, 2.5rem); letter-spacing: .16em; color: #fff3d6; text-shadow: 0 2px 0 #1a1038, 0 0 18px rgba(255, 196, 90, .5); opacity: 0; white-space: nowrap; }
+
+.title { position: absolute; z-index: 5; left: 50%; bottom: clamp(3.6rem, 9vh, 5.5rem); width: min(34rem, 92vw); transform: translateX(-50%); text-align: center; }
+.title img { width: min(24rem, 70vw); height: auto; margin: 0 auto; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .6)); }
+.title p { margin: .5rem auto 1rem; font-size: clamp(.95rem, 1.5vw, 1.1rem); color: #f3efe2; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); max-width: 30rem; }
+.btn { display: inline-block; padding: .7rem 1.7rem; font-family: var(--serif); font-weight: 700; letter-spacing: .14em; text-decoration: none; color: #2a1a05; background: linear-gradient(#ffe2a0, #f2b24a); border: 1px solid #fff0c8; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); transition: filter .15s ease; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { color: var(--lamp); background: rgba(7, 12, 27, .45); border-color: var(--line); box-shadow: none; }
+.facts { margin: .9rem 0 0; font-size: .8rem; color: var(--dim); letter-spacing: .04em; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.down { position: absolute; z-index: 5; left: 50%; bottom: 1rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: .25rem; font-size: .78rem; letter-spacing: .2em; color: var(--lamp); text-decoration: none; opacity: .85; white-space: nowrap; }
+.down i { width: .7rem; height: .7rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 50% { translate: 0 .3rem; } }
+
+/* 下面的内容 */
+section { position: relative; padding: clamp(3.2rem, 8vw, 6rem) clamp(1rem, 5vw, 4.5rem); }
+.wrap { max-width: 68rem; margin: 0 auto; }
+h2 { margin: 0 0 .5rem; font-family: var(--serif); font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: .1em; color: var(--lamp); }
+.lead { margin: 0 0 2.2rem; max-width: 42rem; color: var(--dim); }
+.about { background: linear-gradient(var(--deep), var(--night)); }
+.feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.feats li { padding: 1.3rem 1.3rem 1.4rem; background: rgba(18, 26, 51, .7); border: 1px solid var(--line); }
+.feats h3 { margin: 0 0 .45rem; font-family: var(--serif); font-size: 1.12rem; letter-spacing: .06em; color: #fff3d6; }
+.feats p { margin: 0; font-size: .93rem; color: var(--dim); }
+.shots { background: var(--night); }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.grid figure { margin: 0; border: 1px solid var(--line); background: #060a16; }
+.grid img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.grid figcaption { padding: .55rem .8rem; font-size: .85rem; color: var(--dim); }
+.get { background: linear-gradient(var(--night), var(--deep)); text-align: center; }
+.get .lead { margin-left: auto; margin-right: auto; }
+.get .small { margin: 1.1rem auto 0; max-width: 36rem; font-size: .84rem; color: var(--dim); }
+footer { padding: 2rem clamp(1rem, 5vw, 4.5rem) 2.6rem; border-top: 1px solid var(--line); background: var(--deep); font-size: .86rem; color: var(--dim); }
+footer .row { max-width: 68rem; margin: 0 auto; display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; align-items: center; }
+footer a { text-decoration: none; color: var(--text); }
+footer a:hover { color: var(--lamp); }
+footer .copy { margin-left: auto; }
+
+@media (max-width: 760px) {
+  .nav { gap: .8rem; }
+  .nav a.link.opt { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  .title { bottom: 4.2rem; }
+  .title img { width: min(21rem, 82vw); }
+  footer .copy { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .down i { animation: none; }
+  .stage { transition: none; }
+}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="页面导航">
+  <a class="brand" href="#top"><span class="l-zh">最后一盏灯</span><span class="l-en">The Last Lamp</span></a>
+  <a class="link opt" href="#about"><span class="l-zh">游戏</span><span class="l-en">Game</span></a>
+  <a class="link opt" href="#shots"><span class="l-zh">截图</span><span class="l-en">Screens</span></a>
+  <a class="link" href="#get"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+  <button class="lang" type="button" aria-label="Switch language / 切换语言"><span class="l-zh">EN</span><span class="l-en">中文</span></button>
+</nav>
+
+<main>
+<header class="hero" id="top">
+  <div class="stage" aria-hidden="true"></div>
+  <div class="cutin" aria-hidden="true">
+    <div class="eyes"></div>
+    <div class="line"><span class="l-zh">影潮来了</span><span class="l-en">The dark tide rises</span></div>
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="title">
+    <h1 style="margin:0"><img src="img/logo.webp" width="900" height="219" alt="最后一盏灯 The Last Lamp"></h1>
+    <p><span class="l-zh">开着小飞机守住海边灯塔，打退每晚从海上来的影怪，把镇上的灯一盏盏点回来。</span><span class="l-en">Fly a little biplane, hold the lighthouse against the shadows that come from the sea each night, and bring the town's lamps back one by one.</span></p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.lastlamp.game&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=home&amp;utm_content=hero" rel="noopener"><span class="l-zh">Google Play 下载</span><span class="l-en">Get it on Google Play</span></a>
+    <div class="facts"><span class="l-zh">Android 8.0 及以上 · 单机，不联网也能玩 · 横屏 · 中文 / English</span><span class="l-en">Android 8.0+ · Single-player, works offline · Landscape · 中文 / English</span></div>
+  </div>
+  <a class="down" href="#about"><span class="l-zh">向下看游戏</span><span class="l-en">Scroll</span><i></i></a>
+</header>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <h2><span class="l-zh">黑暗很大，灯只要一盏</span><span class="l-en">The dark is vast. One lamp is enough.</span></h2>
+    <p class="lead"><span class="l-zh">影怪每晚都从海上来。海边小镇只剩灯塔还亮着——开上你的小双翼机守住它，把被拆坏的家一栋栋修好，把居民一个个救回来。</span><span class="l-en">Every night the shadows come from the sea. Only the lighthouse still shines. Take your little biplane up, hold the light, rebuild the homes they tore down, and bring the townsfolk back one by one.</span></p>
+    <ul class="feats">
+      <li><h3><span class="l-zh">开飞机，守灯塔</span><span class="l-en">Fly and defend</span></h3><p><span class="l-zh">左手摇杆、右手开火，也能开自动射击只管移动。三波影怪一局，大约一分半钟。</span><span class="l-en">Stick on the left, fire on the right, or switch on auto-fire and just steer. Three waves a round, about ninety seconds.</span></p></li>
+      <li><h3><span class="l-zh">救回居民，重建小镇</span><span class="l-en">Rescue and rebuild</span></h3><p><span class="l-zh">居民被困在废墟里，飞过去把他们救出来；帮他们修好家，看着热汤铺开张、集市挂满灯笼、风车重新转起来。</span><span class="l-en">Neighbours are trapped in the ruins. Fly in, pull them out, mend their homes, and watch the soup shop open, the market fill with lanterns and the windmill turn again.</span></p></li>
+      <li><h3><span class="l-zh">两座小镇，九个街区</span><span class="l-en">Two towns, nine districts</span></h3><p><span class="l-zh">灯塔湾、雾桥街、集市街、坡上人家、风车田，还有对岸潮汐港的码头、盐田、船坞和海蚀洞。全是手绘的夜色。</span><span class="l-en">Lighthouse Bay, Fogbridge, the market, the hillside and the mill fields, then across the water to Tide Harbor's docks, salt pans, shipyard and sea cave. All hand-painted night.</span></p></li>
+      <li><h3><span class="l-zh">会变的天，难缠的首领</span><span class="l-en">Wild weather, stubborn bosses</span></h3><p><span class="l-zh">暴雨、雷暴、冰雹、寒潮说来就来；首领会召唤、会砸一大片，看到预警就躲。每种影怪都有破法。</span><span class="l-en">Rain, thunder, hail and cold snaps roll in without warning. Bosses summon and slam wide areas, so watch the warnings. Every shadow has a way to beat it.</span></p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="shots" id="shots">
+  <div class="wrap">
+    <h2><span class="l-zh">游戏截图</span><span class="l-en">Screenshots</span></h2>
+    <p class="lead"><span class="l-zh">下面都是游戏实机画面。</span><span class="l-en">All captured from the game itself.</span></p>
+    <div class="grid">
+      <figure><img src="img/04-harbor.jpg" width="1280" height="720" loading="lazy" alt="小飞机在灯塔湾上空迎击影怪"><figcaption><span class="l-zh">灯塔湾的夜</span><span class="l-en">Night over Lighthouse Bay</span></figcaption></figure>
+      <figure><img src="img/02-boss.jpg" width="1280" height="720" loading="lazy" alt="影怪首领出场"><figcaption><span class="l-zh">首领来了</span><span class="l-en">The boss arrives</span></figcaption></figure>
+      <figure><img src="img/05-repair.jpg" width="1280" height="720" loading="lazy" alt="在小镇里修房子"><figcaption><span class="l-zh">把家修回来</span><span class="l-en">Mending the town</span></figcaption></figure>
+      <figure><img src="img/tide-battle.jpg" width="1280" height="720" loading="lazy" alt="潮汐港的战斗"><figcaption><span class="l-zh">对岸的潮汐港</span><span class="l-en">Tide Harbor across the water</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="get">
+  <div class="wrap">
+    <h2><span class="l-zh">下载</span><span class="l-en">Download</span></h2>
+    <p class="lead"><span class="l-zh">在 Google Play 搜「最后一盏灯」，或点下面的按钮。自动更新，换手机也方便。</span><span class="l-en">Search "The Last Lamp" on Google Play, or use the button below. Updates arrive automatically.</span></p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.lastlamp.game&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=home&amp;utm_content=download" rel="noopener"><span class="l-zh">去 Google Play 下载</span><span class="l-en">Open Google Play</span></a>
+    <p class="small"><span class="l-zh">请从 Google Play 安装和更新。如果提示「应用未安装」，通常是手机里装过别处下载的版本，要先卸载旧的再装；卸载会清掉手机上的游戏进度。</span><span class="l-en">Please install and update from Google Play. If you see "App not installed", an older copy from elsewhere is usually in the way. Remove it first; note that uninstalling clears progress saved on the phone.</span></p>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <div class="row">
+    <a href="https://nickooi.github.io/lastlamp/privacy.html"><span class="l-zh">隐私政策</span><span class="l-en">Privacy Policy</span></a>
+    <a href="mailto:perngj88@gmail.com"><span class="l-zh">联系我们</span><span class="l-en">Contact</span></a>
+    <a href="https://nickooi.github.io/"><span class="l-zh">森澜岛游戏</span><span class="l-en">Senlan Island Games</span></a>
+    <span class="copy">© 2026 <span class="l-zh">森澜岛游戏</span><span class="l-en">Senlan Island Games</span></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, btn = document.querySelector('.lang');
+  function setLang(l) {
+    root.setAttribute('data-lang', l); root.lang = l === 'zh' ? 'zh-CN' : 'en';
+    document.title = l === 'zh' ? '最后一盏灯 · The Last Lamp' : 'The Last Lamp · 最后一盏灯';
+  }
+  setLang(root.getAttribute('data-lang') || 'zh');
+  btn.addEventListener('click', function () {
+    var l = root.getAttribute('data-lang') === 'zh' ? 'en' : 'zh';
+    setLang(l); try { localStorage.setItem('lamp_lang', l); } catch (e) {}
+  });
+})();
+</script>
+<script src="hero.js"></script>
+</body>
+</html>
